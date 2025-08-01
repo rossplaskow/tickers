@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Rive BTC Button</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>html,body{height:100%;margin:0}body{display:flex;justify-content:center;align-items:center;background:#000}canvas{width:400px}</style>
+  <script src="https://unpkg.com/@rive-app/webgl2"></script>
+</head>
+<body>
+  <canvas id="rive-canvas" width="400" height="400"></canvas>
+  <script>
+    const r=new rive.Rive({
+      src:'btc_ticker.riv',
+      canvas:document.getElementById('rive-canvas'),
+      autoplay:true,
+      autoBind:true,
+      artboard:'ab',
+      stateMachines:'State Machine 1',
+
+      onLoad: function() {
+        var vmi = r.viewModelInstance;
+
+        var btc = vmi.viewModel('btc vm')
+        var eth = vmi.viewModel('eth vm')
+        var sol = vmi.viewModel('sol vm')
+
+
+        function btcPrice() {
+          fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd')
+            .then(function(response) {    
+              return response.json();      
+            })
+            .then(function(data) {        
+              var btcprice = Number(data.bitcoin.usd);
+              btc.number('num').value = btcprice;
+
+            });
+        }
+        btcPrice();     
+
+        function ethPrice() {
+          fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd')
+            .then(function(response) {    
+              return response.json();      
+            })
+            .then(function(data) {        
+              var ethprice = Number(data.ethereum.usd);
+              eth.number('num').value = ethprice;
+
+            });
+        }
+        ethPrice();     
+
+        function solPrice() {
+          fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd')
+            .then(function(response) {    
+              return response.json();      
+            })
+            .then(function(data) {        
+              var solprice = Number(data.solana.usd);
+              sol.number('num').value = solprice;
+
+            });
+        }
+        solPrice();   
+
+            
+        setInterval(btcPrice, 60000);
+        setInterval(ethPrice, 61000);   
+        setInterval(solPrice, 62000);
+
+        r.resizeDrawingSurfaceToCanvas();
+      }
+
+
+
+
+    });
+    addEventListener('resize',()=>r.resizeDrawingSurfaceToCanvas());
+  </script>
+</body>
+</html>
